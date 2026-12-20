@@ -66,7 +66,7 @@ def cache(task):
 
 def post(item):
     pid = int(item['id'])
-    result = dict(id=pid, date=item['date'], text=item.get('text', ''), images=[], links=[],
+    result = dict(id=pid, date=item['date'], text=item.get('text', ''), images=[], links=[], videos=[],
                   link=f'https://vk.ru/wall{OWNER}_{pid}')
     for part in [item, *item.get('copy_history', [])]:
         if part is not item:
@@ -80,7 +80,11 @@ def post(item):
                 tasks[name] = image_url(data)
                 result['images'].append('vk/' + name)
             elif kind in ('video', 'clip', 'doc') and 'owner_id' in data:
-                result['links'].append([data.get('title') or 'Смотреть вложение', f"https://vk.ru/{kind}{data['owner_id']}_{data['id']}"])
+                title = data.get('title') or 'Смотреть видео'
+                url = f"https://vk.ru/{kind}{data['owner_id']}_{data['id']}"
+                result['links'].append([title, url])
+                if kind in ('video', 'clip'):
+                    result['videos'].append([title, url])
             elif kind == 'link' and data.get('url', '').startswith('https://'):
                 result['links'].append([data.get('title') or data['url'], data['url']])
             else:
