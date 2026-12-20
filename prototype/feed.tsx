@@ -11,6 +11,7 @@ import { Dialog } from "radix-ui";
 import initial from "../public/feed.json?raw";
 import logo from "./media/logo.png";
 import avatar from "./media/avatar.png";
+import type { SiteCopy } from "./siteData";
 
 export const group = "https://vk.ru/ecozaschita";
 export type Post = {
@@ -29,7 +30,7 @@ type Story = {
   video?: string;
   link: string;
 };
-type Snapshot = { posts: Post[]; stories: Story[] };
+export type Snapshot = { posts: Post[]; stories: Story[] };
 export const date = (p: Post) =>
   new Date(p.date * 1000).toLocaleDateString("ru-RU", {
     day: "numeric",
@@ -38,7 +39,15 @@ export const date = (p: Post) =>
     timeZone: "Europe/Moscow",
   });
 export function useFeed() {
-  const [data, setData] = useState<Snapshot>(() => JSON.parse(initial));
+  const [data, setData] = useState<Snapshot>(() => {
+    try {
+      const raw = localStorage.getItem("ecolog-tula-feed");
+      if (raw) return JSON.parse(raw) as Snapshot;
+    } catch {
+      /* Use the bundled snapshot when local data is invalid. */
+    }
+    return JSON.parse(initial);
+  });
   useEffect(() => {
     if (location.protocol === "file:") return;
     const refresh = async () => {
@@ -46,7 +55,7 @@ export function useFeed() {
         const response = await fetch("./feed.json", { cache: "no-cache" });
         if (!response.ok) return;
         const next: Snapshot = await response.json();
-        if (next.posts?.length && Array.isArray(next.stories)) setData(next);
+        if (next.posts?.length && Array.isArray(next.stories) && !localStorage.getItem("ecolog-tula-feed")) setData(next);
       } catch {
         /* The initial snapshot also works if Pages is unavailable. */
       }
@@ -232,7 +241,7 @@ function NewsCard({ post, onOpen }: { post: Post; onOpen: (post: Post) => void }
   );
 }
 
-export function News({ feed, onOpen }: { feed: Snapshot; onOpen: (post: Post) => void }) {
+export function News({ feed, onOpen, copy }: { feed: Snapshot; onOpen: (post: Post) => void; copy: SiteCopy }) {
   const [limit, setLimit] = useState(3);
   const [month, setMonth] = useState("");
   const key = (p: Post) =>
@@ -244,7 +253,7 @@ export function News({ feed, onOpen }: { feed: Snapshot; onOpen: (post: Post) =>
     <section className="block" id="news">
       <div className="wrap">
         <div className="sectionTitle">
-            <h2>Новости и события</h2>
+            <h2>{copy.newsTitle}</h2>
           <div className="filters">
             <select
               aria-label="Месяц публикации"
@@ -254,7 +263,7 @@ export function News({ feed, onOpen }: { feed: Snapshot; onOpen: (post: Post) =>
                 setLimit(3);
               }}
             >
-              <option value="">Все месяцы</option>
+                <option value="">{copy.newsAllMonths}</option>
               {months.map((m) => (
                 <option key={m} value={m}>
                   {new Date(m + "-01T12:00").toLocaleDateString("ru-RU", {
@@ -265,7 +274,7 @@ export function News({ feed, onOpen }: { feed: Snapshot; onOpen: (post: Post) =>
               ))}
             </select>
             <a className="more" href={group}>
-              Сообщество <ArrowUpRight />
+              {copy.newsCommunity} <ArrowUpRight />
             </a>
           </div>
         </div>
@@ -303,7 +312,7 @@ export function News({ feed, onOpen }: { feed: Snapshot; onOpen: (post: Post) =>
         </div>
         {posts.length > limit && (
           <button className="cta load" onClick={() => setLimit((n) => n + 3)}>
-            Ещё публикации <ChevronDown />
+            {copy.newsMore} <ChevronDown />
           </button>
         )}
       </div>
@@ -311,33 +320,34 @@ export function News({ feed, onOpen }: { feed: Snapshot; onOpen: (post: Post) =>
   );
 }
 
-export function Videos({ feed }: { feed: Snapshot }) {
-  const videos = feed.posts.flatMap((post) =>
+export function Videos({ feed, curated = [], copy }: { feed: Snapshot; curated?: { title: string; url: string; date?: string; description?: string }[]; copy: SiteCopy }) {
+  const videos = [...curated.map((video) => ({ ...video, source: video.url })), ...feed.posts.flatMap((post) =>
     (post.videos || []).map(([title, url]) => ({
       title,
       url,
       date: date(post),
+      description: "Открыть публикацию",
       source: post.link,
     })),
-  );
+  )];
   return (
     <section className="block videos" id="videos">
       <div className="wrap">
-        <div className="sectionTitle"><h2>Видео</h2><a className="more" href={group}>Все видео в ВК <ArrowUpRight /></a></div>
+        <div className="sectionTitle"><h2>{copy.videosTitle}</h2><a className="more" href={group}>{copy.videosAll} <ArrowUpRight /></a></div>
         {videos.length ? (
           <div className="videoList">
             {videos.map((video, index) => (
-              <article className="videoItem" key={`${video.url}-${index}`}>
+                <article className="videoItem" key={`${video.url}-${index}`}>
                 <a className="videoMain" href={video.url} target="_blank" rel="noopener noreferrer">
                   <span className="playMark">▶</span>
                   <span><strong>{video.title}</strong><small>{video.date} · ВКонтакте</small></span>
                   <ArrowUpRight />
                 </a>
-                <a className="videoSource" href={video.source} target="_blank" rel="noopener noreferrer">Открыть публикацию</a>
+                  <a className="videoSource" href={video.source} target="_blank" rel="noopener noreferrer">{video.description || "Открыть публикацию"}</a>
               </article>
             ))}
           </div>
-        ) : <div className="emptyVideos"><p>В доступном снимке публикаций видео или клипы не найдены.</p><a className="more" href={group}>Открыть сообщество в ВК <ArrowUpRight /></a></div>}
+        ) : <div className="emptyVideos"><p>{copy.videosEmpty}</p><a className="more" href={group}>{copy.videosOpenCommunity} <ArrowUpRight /></a></div>}
       </div>
     </section>
   );

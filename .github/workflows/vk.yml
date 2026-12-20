@@ -2,7 +2,7 @@ name: VK mirror
 on:
   push:
     branches: [gh-pages]
-    paths: ['index.html', 'scripts/sync_vk.py', '.github/workflows/vk.yml']
+    paths: ['index.html', 'video-catalog.json', 'scripts/sync_vk.py', '.github/workflows/vk.yml']
   workflow_dispatch:
   schedule:
     - cron: '7,22,37,52 * * * *'
@@ -26,7 +26,7 @@ jobs:
         env:
           VK_TOKEN: ${{ secrets.VK_TOKEN }}
       - run: |
-          git add feed.json vk
+          git add feed.json video-catalog.json vk
           if ! git diff --cached --quiet; then
             git config user.name github-actions[bot]
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -35,7 +35,7 @@ jobs:
           fi
       - run: |
           mkdir site
-          cp -r feed.json vk index.html site/
+          cp -r feed.json video-catalog.json vk index.html site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
