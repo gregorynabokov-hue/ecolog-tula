@@ -198,7 +198,41 @@ export function PostCard({
   );
 }
 
-export function News({ feed }: { feed: Snapshot }) {
+function postTitle(post: Post) {
+  const firstLine = post.text.split(/\r?\n/).find((line) => line.trim()) || "Публикация организации";
+  return firstLine
+    .replace(/\[(?:club|id|public)\d+\|([^\]]+)\]/g, "$1")
+    .replace(/^\s*[\p{Extended_Pictographic}\uFE0F\s]+/u, "")
+    .trim();
+}
+
+function postSummary(post: Post) {
+  const lines = post.text.split(/\r?\n/).filter((line) => line.trim());
+  const summary = (lines.slice(1).join(" ") || lines[0] || "").replace(
+    /\[(?:club|id|public)\d+\|([^\]]+)\]/g,
+    "$1",
+  );
+  return summary.replace(/\s+/g, " ").trim().slice(0, 170);
+}
+
+function NewsCard({ post, onOpen }: { post: Post; onOpen: (post: Post) => void }) {
+  const title = postTitle(post);
+  return (
+    <article className="newsCard">
+      <button className="newsCardButton" type="button" onClick={() => onOpen(post)} aria-label={`Подробнее: ${title}`}>
+        {post.images[0] ? <img src={post.images[0]} alt={`Фото к публикации «${title}»`} loading="lazy" /> : <img src={avatar} alt="" loading="lazy" />}
+        <span className="newsCardBody">
+          <small>{date(post)}</small>
+          <strong>{title}</strong>
+          <span>{postSummary(post)}</span>
+          <em>Подробнее <ArrowUpRight /></em>
+        </span>
+      </button>
+    </article>
+  );
+}
+
+export function News({ feed, onOpen }: { feed: Snapshot; onOpen: (post: Post) => void }) {
   const [limit, setLimit] = useState(3);
   const [month, setMonth] = useState("");
   const key = (p: Post) =>
@@ -210,7 +244,7 @@ export function News({ feed }: { feed: Snapshot }) {
     <section className="block" id="news">
       <div className="wrap">
         <div className="sectionTitle">
-           <h2>Новости</h2>
+            <h2>Новости и события</h2>
           <div className="filters">
             <select
               aria-label="Месяц публикации"
@@ -264,10 +298,8 @@ export function News({ feed }: { feed: Snapshot }) {
             ))}
           </div>
         )}
-        <div className="cards">
-          {posts.slice(0, limit).map((p) => (
-            <PostCard post={p} key={p.id} />
-          ))}
+        <div className="newsCards">
+          {posts.slice(0, limit).map((p) => <NewsCard post={p} onOpen={onOpen} key={p.id} />)}
         </div>
         {posts.length > limit && (
           <button className="cta load" onClick={() => setLimit((n) => n + 3)}>
@@ -285,6 +317,7 @@ export function Videos({ feed }: { feed: Snapshot }) {
       title,
       url,
       date: date(post),
+      source: post.link,
     })),
   );
   return (
@@ -294,14 +327,17 @@ export function Videos({ feed }: { feed: Snapshot }) {
         {videos.length ? (
           <div className="videoList">
             {videos.map((video, index) => (
-              <a className="videoItem" href={video.url} target="_blank" rel="noopener noreferrer" key={`${video.url}-${index}`}>
-                <span className="playMark">▶</span>
-                <span><strong>{video.title}</strong><small>{video.date} · ВКонтакте</small></span>
-                <ArrowUpRight />
-              </a>
+              <article className="videoItem" key={`${video.url}-${index}`}>
+                <a className="videoMain" href={video.url} target="_blank" rel="noopener noreferrer">
+                  <span className="playMark">▶</span>
+                  <span><strong>{video.title}</strong><small>{video.date} · ВКонтакте</small></span>
+                  <ArrowUpRight />
+                </a>
+                <a className="videoSource" href={video.source} target="_blank" rel="noopener noreferrer">Открыть публикацию</a>
+              </article>
             ))}
           </div>
-        ) : <p className="emptyVideos">Видео из публикаций ВКонтакте появятся здесь.</p>}
+        ) : <div className="emptyVideos"><p>В доступном снимке публикаций видео или клипы не найдены.</p><a className="more" href={group}>Открыть сообщество в ВК <ArrowUpRight /></a></div>}
       </div>
     </section>
   );

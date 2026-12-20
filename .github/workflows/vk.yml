@@ -2,7 +2,7 @@ name: VK mirror
 on:
   push:
     branches: [gh-pages]
-    paths: ['scripts/sync_vk.py', '.github/workflows/vk.yml']
+    paths: ['index.html', 'scripts/sync_vk.py', '.github/workflows/vk.yml']
   workflow_dispatch:
   schedule:
     - cron: '7,22,37,52 * * * *'
@@ -18,25 +18,25 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
       - run: python -m pip install requests Pillow
       - run: python scripts/sync_vk.py .
+        continue-on-error: true
         env:
           VK_TOKEN: ${{ secrets.VK_TOKEN }}
-      - id: update
-        run: |
+      - run: |
           git add feed.json vk
           if ! git diff --cached --quiet; then
             git config user.name github-actions[bot]
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m 'Refresh VK mirror'
             git push
-            echo 'publish=true' >> "$GITHUB_OUTPUT"
-            mkdir site
-            cp -r feed.json vk index.html site/
           fi
-      - if: steps.update.outputs.publish == 'true'
-        uses: actions/upload-pages-artifact@v3
+      - run: |
+          mkdir site
+          cp -r feed.json vk index.html site/
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - if: steps.update.outputs.publish == 'true'
-        uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v4
