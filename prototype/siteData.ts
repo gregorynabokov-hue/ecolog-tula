@@ -169,7 +169,7 @@ export const initialSiteData: SiteData = {
     projectsTitle: "Проекты и акции",
     calendarEyebrow: "Афиша и отчёты",
     calendarTitle: "Календарь мероприятий",
-    calendarNote: "В календаре собраны даты опубликованных отчётов и записи, добавленные редактором через админ-панель.",
+    calendarNote: "В календаре собраны даты опубликованных отчётов и мероприятий организации.",
     controlAction: "Сообщить о проблеме в ВК",
     newsTitle: "Новости и события",
     newsAllMonths: "Все месяцы",
@@ -209,23 +209,5 @@ export const initialSiteData: SiteData = {
 };
 
 export function readSiteData(): SiteData {
-  try {
-    const raw = localStorage.getItem("ecolog-tula-site-data");
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<SiteData>;
-      return {
-        ...initialSiteData,
-        ...parsed,
-        nav: { ...initialSiteData.nav, ...parsed.nav },
-        impact: { ...initialSiteData.impact, ...parsed.impact, stats: parsed.impact?.stats || initialSiteData.impact.stats },
-        control: { ...initialSiteData.control, ...parsed.control },
-        about: { ...initialSiteData.about, ...parsed.about },
-        contacts: { ...initialSiteData.contacts, ...parsed.contacts },
-        copy: { ...initialSiteData.copy, ...parsed.copy },
-      };
-    }
-  } catch {
-    // Invalid local data falls back to the published defaults.
-  }
   return initialSiteData;
 }

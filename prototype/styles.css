@@ -400,22 +400,6 @@ h1 span {
 .calendarEmpty p { margin: 0; }
 .calendarNote { margin: 18px 0 0; color: #626a60; font-size: 13px; }
 .eventPanel h2 { margin-bottom: 16px; }
-.adminPanel { background: #252b25; color: white; }
-.adminPanel .sectionTitle { margin-bottom: 18px; }
-.adminPanel .sectionTitle svg { width: 30px; color: #b9dc43; }
-.adminPanel h2 { margin: 0; }
-.adminIntro { max-width: 850px; color: #d8e0d5; }
-.adminActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 26px 0 16px; }
-.adminButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1px solid #84937a; color: white; background: #354135; font-weight: 750; cursor: pointer; }
-.adminButton:hover { background: #465545; }
-.adminButton.danger { color: #ffe4d3; }
-.adminButton svg, .adminActions .cta svg { width: 17px; height: 17px; }
-.adminButton input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
-.adminEditor { display: block; width: 100%; min-height: 520px; padding: 18px; border: 1px solid #53614f; border-radius: 4px; background: #101610; color: #dce8d4; font: 13px/1.5 Consolas, monospace; resize: vertical; }
-.adminStatus { margin: 14px 0 0; color: #c4e873; }
-.adminToggle { display: inline-flex; align-items: center; gap: 6px; padding: 8px; color: #596057; font-weight: 750; }
-.adminToggle:hover { color: #53710a; }
-.adminToggle svg { width: 18px; height: 18px; }
 .aboutFacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 28px; }
 .aboutFacts span { border: 1px solid #d4dbce; padding: 8px 12px; color: #5b6755; font-size: 13px; }
 #projects,
@@ -710,9 +694,6 @@ form {
   .eventRow em { grid-column: 2; justify-self: start; }
   .calendarEmpty { grid-template-columns: auto 1fr; }
   .calendarEmpty .more { grid-column: 2; }
-  .adminToggle span { display: none; }
-  .adminActions { align-items: stretch; }
-  .adminActions .cta, .adminButton { width: 100%; }
 }
 #news {
   background: #f6f8f4;

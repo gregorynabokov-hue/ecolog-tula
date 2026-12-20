@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Dialog } from "radix-ui";
 import {
@@ -22,11 +22,6 @@ import {
   MessageSquare,
   Landmark,
   CalendarDays,
-  Settings2,
-  Download,
-  Upload,
-  Save,
-  RotateCcw,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -318,7 +313,7 @@ function Calendar({ events }: { events: SiteData["events"] }) {
           <button type="button" aria-label="Следующий месяц" onClick={() => setMonth(new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1).toISOString().slice(0, 7))}><ChevronRight /></button>
         </div>
         {visible.length ? <div className="eventList">{visible.map((event) => <button className="eventRow" key={event.id} type="button" onClick={() => setSelected(event.id)}><time dateTime={event.date}>{new Date(`${event.date}T12:00:00`).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}</time><span><strong>{event.title}</strong><small>{event.type} · {event.place}</small></span><em className={event.status}>{event.status === "report" ? "Отчёт" : "Запланировано"}</em><ArrowRight /></button>)}</div> : <div className="calendarEmpty"><CalendarDays /><p>На этот месяц мероприятий в опубликованном календаре нет. Следите за анонсами в сообществе ВК.</p><a className="more" href={group}>Открыть ВК <ArrowUpRight /></a></div>}
-       <p className="calendarNote">{storedSite.copy.calendarNote}</p>
+        <p className="calendarNote">{storedSite.copy.calendarNote}</p>
       </div>
       <Dialog.Root open={!!selectedEvent} onOpenChange={(open) => !open && setSelected(null)}>
         <Dialog.Portal><Dialog.Overlay className="shade" /><Dialog.Content className="panel eventPanel" aria-describedby={undefined}><Dialog.Close aria-label="Закрыть" className="close"><X /></Dialog.Close>{selectedEvent && <><Dialog.Title>{selectedEvent.title}</Dialog.Title><p>{selectedEvent.description}</p><dl className="projectMeta"><div><dt>Дата</dt><dd>{new Date(`${selectedEvent.date}T12:00:00`).toLocaleDateString("ru-RU", { dateStyle: "long" })}</dd></div><div><dt>Место</dt><dd>{selectedEvent.place}</dd></div><div><dt>Для кого</dt><dd>{selectedEvent.audience}</dd></div><div><dt>Формат</dt><dd>{selectedEvent.type}</dd></div></dl>{selectedEvent.source && <a className="more" href={selectedEvent.source} target="_blank" rel="noopener noreferrer">Открыть публикацию в ВК <ArrowUpRight /></a>}</>}</Dialog.Content></Dialog.Portal>
@@ -327,56 +322,14 @@ function Calendar({ events }: { events: SiteData["events"] }) {
   );
 }
 
-function AdminPanel({ site, feed }: { site: SiteData; feed: ReturnType<typeof useFeed> }) {
-  const [value, setValue] = useState(() => JSON.stringify({ site, feed }, null, 2));
-  const [status, setStatus] = useState("");
-  const save = () => {
-    try {
-      const parsed = JSON.parse(value) as { site: SiteData; feed: ReturnType<typeof useFeed> };
-      if (!parsed.site || !parsed.feed || !Array.isArray(parsed.site.events) || !Array.isArray(parsed.site.projects) || !Array.isArray(parsed.site.actions) || !parsed.site.contacts || !parsed.site.about || !parsed.site.impact || !parsed.site.control) throw new Error("Нужны полные поля site и feed из экспортированного файла");
-      localStorage.setItem("ecolog-tula-site-data", JSON.stringify(parsed.site));
-      localStorage.setItem("ecolog-tula-feed", JSON.stringify(parsed.feed));
-      setStatus("Сохранено. Перезагружаю сайт…");
-      window.setTimeout(() => window.location.reload(), 500);
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Не удалось разобрать JSON");
-    }
-  };
-  const reset = () => {
-    localStorage.removeItem("ecolog-tula-site-data");
-    localStorage.removeItem("ecolog-tula-feed");
-    window.location.reload();
-  };
-  const download = () => {
-    const blob = new Blob([value], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "ecolog-tula-content.json";
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-  const upload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setValue(String(reader.result));
-    reader.readAsText(file);
-    event.target.value = "";
-  };
-  return <section className="adminPanel block" id="admin"><div className="wrap"><div className="sectionTitle"><div><p className="eyebrow">Локальный редактор</p><h2>Админ-панель</h2></div><Settings2 /></div><p className="adminIntro">Редактируйте единый JSON сайта: проекты, календарь, видео, контакты, карту, партнёров и публикации. Данные сохраняются только в этом браузере. Для общей панели сотрудников потребуется подключить CMS или серверное API.</p><div className="adminActions"><button className="cta" type="button" onClick={save}><Save />Сохранить и применить</button><button className="adminButton" type="button" onClick={download}><Download />Экспорт</button><label className="adminButton"><Upload />Импорт<input type="file" accept="application/json" onChange={upload} /></label><button className="adminButton danger" type="button" onClick={reset}><RotateCcw />Вернуть опубликованные данные</button></div><textarea className="adminEditor" value={value} onChange={(event) => setValue(event.target.value)} spellCheck={false} aria-label="JSON данных сайта" />{status && <p className="adminStatus" role="status">{status}</p>}</div></section>;
-}
-
 function App() {
   const feed = useFeed();
   const [videos, setVideos] = useState(storedSite.videos);
   useEffect(() => {
-    if (localStorage.getItem("ecolog-tula-site-data")) return;
     fetch("./video-catalog.json", { cache: "no-cache" }).then((response) => response.ok ? response.json() : []).then((next) => {
       if (Array.isArray(next) && next.length) setVideos(next);
     }).catch(() => undefined);
   }, []);
-  const [admin, setAdmin] = useState(() => location.hash === "#admin");
   const [slide, setSlide] = useState(0);
   const [photo, title, accent, intro] = slides[slide];
   const [menu, setMenu] = useState(false);
@@ -432,10 +385,6 @@ function App() {
           <div className="tools">
             <button aria-label={search} onClick={() => show(search)}>
               <Search />
-            </button>
-            <button className="adminToggle" type="button" aria-label="Админ-панель" onClick={() => { setAdmin(true); window.setTimeout(() => document.getElementById("admin")?.scrollIntoView({ behavior: "smooth" }), 0); }}>
-              <Settings2 />
-              <span>Админ</span>
             </button>
             {join}
             <button
@@ -614,7 +563,6 @@ function App() {
           </div>
         </section>
          <ActivityMap />
-         {admin && <AdminPanel site={storedSite} feed={feed} />}
       </main>
       <footer id="contacts">
         <div className="wrap">

@@ -39,15 +39,7 @@ export const date = (p: Post) =>
     timeZone: "Europe/Moscow",
   });
 export function useFeed() {
-  const [data, setData] = useState<Snapshot>(() => {
-    try {
-      const raw = localStorage.getItem("ecolog-tula-feed");
-      if (raw) return JSON.parse(raw) as Snapshot;
-    } catch {
-      /* Use the bundled snapshot when local data is invalid. */
-    }
-    return JSON.parse(initial);
-  });
+  const [data, setData] = useState<Snapshot>(() => JSON.parse(initial));
   useEffect(() => {
     if (location.protocol === "file:") return;
     const refresh = async () => {
@@ -55,7 +47,7 @@ export function useFeed() {
         const response = await fetch("./feed.json", { cache: "no-cache" });
         if (!response.ok) return;
         const next: Snapshot = await response.json();
-        if (next.posts?.length && Array.isArray(next.stories) && !localStorage.getItem("ecolog-tula-feed")) setData(next);
+        if (next.posts?.length && Array.isArray(next.stories)) setData(next);
       } catch {
         /* The initial snapshot also works if Pages is unavailable. */
       }
