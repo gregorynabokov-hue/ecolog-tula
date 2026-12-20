@@ -104,6 +104,19 @@ def stories(items):
                        link=f"https://vk.ru/story{OWNER}_{story['id']}")
 
 
+def videos(items):
+    """Keep a small public catalog for the site's video section."""
+    for item in items:
+        owner = item.get('owner_id', OWNER)
+        video_id = item.get('id')
+        if video_id is None:
+            continue
+        yield dict(title=item.get('title') or 'Видео сообщества «Экологическая защита»',
+                   url=f"https://vk.ru/video{owner}_{video_id}",
+                   date=time.strftime('%Y-%m-%d', time.localtime(item.get('date', 0))),
+                   description=item.get('description') or 'Открыть видео в ВК')
+
+
 previous = json.loads(FEED.read_text('utf8')) if FEED.exists() else {'posts': [], 'stories': []}
 page = {}
 if TOKEN:
@@ -118,6 +131,10 @@ if TOKEN:
         page['stories.get'] = api('stories.get', extended=0)
     except (ValueError, requests.RequestException):
         print('Stories API unavailable; keeping unexpired stories')
+    try:
+        page['video.get'] = api('video.get', count=100)
+    except (ValueError, requests.RequestException):
+        print('VK video catalog unavailable; keeping the existing catalog')
 tasks = {}
 posts = {p['id']: p for p in previous['posts']}
 fresh = [post(p) for p in page.get('wall.get', []) if p.get('owner_id') == OWNER and p.get('from_id') == OWNER]
@@ -132,4 +149,7 @@ active = list(stories(page['stories.get'])) if 'stories.get' in page else [s for
 data = dict(posts=sorted(posts.values(), key=lambda p: p['date'], reverse=True), stories=active)
 FEED.with_suffix('.tmp').write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf8')
 FEED.with_suffix('.tmp').replace(FEED)
+if 'video.get' in page:
+    catalog_path = ROOT / 'video-catalog.json'
+    catalog_path.write_text(json.dumps(list(videos(page['video.get'])), ensure_ascii=False, indent=2), encoding='utf8')
 print(len(fresh), 'posts;', len(tasks), 'photos;', len(active), 'active stories')
