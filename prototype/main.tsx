@@ -172,26 +172,6 @@ const defaultDirections = [
     icon: "landmark",
   },
 ];
-const defaultSlides = [
-  [
-    "vk/6907-457258770.webp",
-    "Защищаем природу",
-    "Тульской области",
-    "С 2013 года проводим природоохранные акции, занимаемся экологическим просвещением и общественным контролем.",
-  ],
-  [
-    "vk/6912-457258794.webp",
-    "Юный эколог",
-    "в Новомосковске",
-    "Вместе с учениками школы № 17 развесили кормушки и учимся помогать птицам зимой.",
-  ],
-  [
-    "vk/6907-457258770.webp",
-    "Общественный",
-    "экоконтроль",
-    "Поднимаем вопросы экологического надзора и взаимодействуем с предприятиями и органами власти.",
-  ],
-];
 const volunteer = storedSite.copy.volunteerLabel;
 const search = storedSite.copy.searchLabel;
 const message = storedSite.contacts?.vkContactUrl || "https://vk.ru/nabokova_em";
@@ -227,7 +207,7 @@ const nav = storedSite.nav || defaultNav;
 const actions: ActionItem[] = storedSite.actions?.length ? storedSite.actions : defaultActions;
 const projects: ProjectItem[] = storedSite.projects?.length ? storedSite.projects : defaultProjects;
 const directions = (storedSite.directions?.length ? storedSite.directions : defaultDirections).map((item) => ({ ...item, icon: iconMap[item.icon as keyof typeof iconMap] || ShieldCheck }));
-const slides = storedSite.slides?.length ? storedSite.slides : defaultSlides;
+const slides = storedSite.slides;
 const audiences = (storedSite.audiences?.length ? storedSite.audiences : defaultAudiences).map((item) => ({ ...item, icon: iconMap[item.icon as keyof typeof iconMap] || MessageSquare }));
 const partners = storedSite.partners?.length ? storedSite.partners : defaultPartners;
 const places = storedSite.places?.length ? storedSite.places : defaultPlaces;
