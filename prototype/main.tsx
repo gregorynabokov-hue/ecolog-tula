@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Dialog } from "radix-ui";
 import {
@@ -17,7 +17,6 @@ import {
   Factory,
   HandHeart,
   Users,
-  MapPinned,
   FileText,
   MessageSquare,
   Landmark,
@@ -28,189 +27,24 @@ import {
 import { Input } from "./components/ui/input";
 import logo from "./media/logo.png";
 import pattern from "./media/pattern.png";
-import polyplastLogo from "./media/partners/polyplast.jpg";
-import plasticLogo from "./media/partners/plastic.jpg";
-import fenixLogo from "./media/partners/fenix.jpg";
-import mskntLogo from "./media/partners/msknt.jpg";
-import sprout from "./media/2.webp";
-import shore from "./media/1.webp";
-import park from "./media/3.webp";
-import planting from "./media/6.webp";
+import { TireMap } from "./TireMap";
 import { date, group, News, Videos, PostCard, useFeed, type Post } from "./feed";
 import { readSiteData, type SiteData, type ProjectItem, type ActionItem } from "./siteData";
 import "./styles.css";
 
 const storedSite = readSiteData();
-const iconMap = { shield: ShieldCheck, school: GraduationCap, factory: Factory, heart: Heart, message: MessageSquare, landmark: Landmark, file: FileText };
+const iconMap = { school: GraduationCap, factory: Factory, heart: Heart, message: MessageSquare, landmark: Landmark, file: FileText };
 
-const defaultNav = {
-  about: "О нас",
-  directions: "Направления",
-  projects: "Проекты и акции",
-  news: "Новости и события",
-  partners: "Партнёры",
-  contacts: "Контакты",
-};
-const defaultActions = [
-  {
-    title: "Экологические занятия",
-    type: "Экопросвещение",
-    image: sprout,
-    text: "Как сделать заботу о природе привычкой? Начните с небольшого дела вместе с друзьями, семьёй или одноклассниками.",
-    details:
-      "Выберите задачу для своей команды: наладить сбор крышечек в школе, помочь птицам зимой или привести в порядок любимое место для прогулок. Расскажите нам о своей идее и о том, какая помощь вам нужна.",
-    audience: "Школы, семьи и инициативные команды",
-    format: "Занятия и экологические инициативы",
-  },
-  {
-    title: "Вода России",
-    type: "Береговые субботники",
-    image: shore,
-    text: "На субботниках всероссийской акции очищаем берега рек, озёр и прудов от мусора, пока он не попал в воду.",
-    details:
-      "Особое внимание уделяем местам отдыха у воды. Перед выходом уточните точку сбора и границы участка. Выберите закрытую обувь с нескользящей подошвой и возьмите рабочие перчатки.",
-    audience: "Жители, волонтёры и команды организаций",
-    format: "Природоохранная акция",
-  },
-  {
-    title: "Субботники",
-    type: "Уборка территорий",
-    image: park,
-    text: "Вместе с жителями убираем мусор в парках, скверах и вдоль прогулочных троп.",
-    details:
-      "Хотите предложить место для уборки? Пришлите фотографию участка и точку на карте. Если собираетесь прийти командой, сообщите число участников и уточните, какой инвентарь взять с собой.",
-    audience: "Жители региона и волонтёры",
-    format: "Уборка общественных территорий",
-  },
-  {
-    title: "Новомосковск, дыши!",
-    type: "Озеленение",
-    image: planting,
-    text: "Помогаем озеленять Новомосковск: высаживаем деревья и кустарники, ухаживаем за молодыми растениями.",
-    details:
-      "Для посадок важно подобрать виды, которым подходят местные почвы и климат. Помочь можно и после посадки: узнайте, где саженцам нужен полив и как присоединиться к уходу за ними.",
-    audience: "Жители Новомосковска и команды партнёров",
-    format: "Озеленение и последующий уход",
-  },
-];
 type Action = ActionItem;
 type Project = ProjectItem;
 type Modal = string | Post | Action | Project;
-const defaultProjects = [
-  {
-    id: 6910,
-    title: "Юный эколог",
-    type: "Образование",
-    text: "На занятиях в школах Тульской области дети исследуют путь отходов от контейнера до переработки и учатся заботиться о природе.",
-    image: "vk/6910-457258774.webp",
-    source: "https://vk.ru/wall-58975008_6910",
-    audience: "Школьники и образовательные учреждения",
-    format: "Экологическое занятие в школе",
-    age: "Школьники. В одной из опубликованных встреч участвовали два 4-х класса; возраст группы согласуется со школой.",
-    duration: "Общая продолжительность не указана в публикациях; согласуется с принимающей школой.",
-    preparation: "Укажите школу, класс, число детей, удобные даты и доступное помещение. Материалы и технику согласуйте заранее.",
-    invitation: "Напишите нам, чтобы обсудить проведение занятия в вашей школе.",
-  },
-  {
-    id: 6904,
-    title: "Крышка-крутышка",
-    type: "Сбор вторсырья",
-    text: "Собираем пластиковые крышечки. Средства от переработки направляем в ТРОО «Феникс», которая помогает семьям с детьми с инвалидностью.",
-    image: "vk/6904-457258755.webp",
-    source: "https://vk.ru/wall-58975008_6904",
-    audience: "Школы, жители и организации",
-    format: "Сбор пластиковых крышечек",
-    age: "Участие доступно жителям, школам и организациям; формат команды и участие детей согласуйте с организаторами.",
-    duration: "Сроки сбора и вывоза зависят от наполнения точек и согласуются отдельно.",
-    preparation: "Подготовьте пластиковые крышечки, укажите адрес точки и контакт ответственного за сбор.",
-    invitation: "Предложите точку сбора или присоедините свою команду к проекту.",
-  },
-  {
-    id: 6911,
-    title: "Час Земли",
-    type: "Интеллектуальная игра",
-    text: "Семиклассники из школ Новомосковска решают экологические задачи в командах. Во втором туре ребята прошли шесть игровых раундов.",
-    image: "vk/6911-457258784.webp",
-    source: "https://vk.ru/wall-58975008_6911",
-    audience: "Учащиеся 7-х классов и школы",
-    format: "Командная интеллектуальная игра",
-    age: "Учащиеся 7-х классов — возраст участников опубликованного второго тура.",
-    duration: "Второй тур состоял из шести игровых раундов; общая продолжительность не указана.",
-    preparation: "Сформируйте школьную команду, уточните состав и правила следующего тура у организаторов.",
-    invitation: "Свяжитесь с организацией, чтобы узнать о следующем туре.",
-  },
-];
-const defaultDirections = [
-  {
-    title: "Общественный экоконтроль",
-    text: "Следим за соблюдением природоохранного законодательства и обращаем внимание на экологические вопросы региона.",
-    icon: "shield",
-  },
-  {
-    title: "Экологическое просвещение",
-    text: "Проводим занятия и игры для школьников, чтобы экологичные привычки появлялись через практику.",
-    icon: "school",
-  },
-  {
-    title: "Диалог с предприятиями",
-    text: "Взаимодействуем с промышленными предприятиями и ищем решения, которые помогают защищать окружающую среду.",
-    icon: "factory",
-  },
-  {
-    title: "Акции вместе с жителями",
-    text: "Объединяем жителей, волонтёров и команды организаций на субботниках и природоохранных мероприятиях.",
-    icon: "heart",
-  },
-  {
-    title: "Обращения жителей",
-    text: "Принимаем сообщения об экологических проблемах. Для первого обращения подготовьте описание, место и фотографии.",
-    icon: "message",
-  },
-  {
-    title: "Экспертная и общественная работа",
-    text: "Председатель организации возглавляет комиссию по экологии Общественной палаты Тульской области и поднимает вопросы охраны природы в диалоге с властью.",
-    icon: "landmark",
-  },
-];
 const volunteer = storedSite.copy.volunteerLabel;
 const search = storedSite.copy.searchLabel;
-const message = storedSite.contacts?.vkContactUrl || "https://vk.ru/nabokova_em";
-const defaultAudiences = [
-  { title: "Жителю региона", text: "Сообщить об экологической проблеме и узнать о ближайших акциях.", icon: "message", action: "Сообщить о проблеме" },
-  { title: "Волонтёру", text: "Выбрать формат участия и присоединиться к природоохранной работе.", icon: "heart", action: "Стать волонтёром" },
-  { title: "Школе", text: "Пригласить специалистов для занятия или экологического проекта.", icon: "school", action: "Пригласить на занятие" },
-  { title: "Предприятию", text: "Предложить сотрудничество и поддержать экологическую инициативу.", icon: "factory", action: "Предложить сотрудничество" },
-  { title: "СМИ", text: "Запросить комментарий, сведения о проектах и материалы для публикации.", icon: "file", action: "Запросить комментарий" },
-  { title: "Органам власти", text: "Ознакомиться с результатами общественного контроля и обсудить экологические вопросы региона.", icon: "landmark", action: "Обсудить взаимодействие" },
-];
-const defaultPartners = [
-  { name: "Аквапанель", text: "Поддержка образовательного проекта «Юный эколог»: в школе № 17 Новомосковска прошёл урок с установкой кормушек.", source: "Публикация проекта", url: "https://vk.ru/wall-58975008_6912" },
-  { name: "Полипласт", logo: polyplastLogo, text: "Поддержка интеллектуальной экологической игры «Час Земли». Во втором туре участвовали 11 школьных команд.", source: "Страница партнёра", url: "https://vk.ru/club49057965" },
-  { name: "АО «Пластик»", logo: plasticLogo, text: "Поддержка экологического детектива «Дело о пропавших отходах» в лицее города Узловой в рамках проекта «Юный эколог».", source: "Страница партнёра", url: "https://vk.ru/club212692272" },
-  { name: "ТРОО «Феникс»", logo: fenixLogo, text: "Средства от переработки крышечек направляются на помощь семьям, воспитывающим детей с инвалидностью.", source: "Страница партнёра", url: "https://vk.ru/club86556830" },
-  { name: "Тульский филиал ООО «МСК-НТ»", logo: mskntLogo, text: "Предоставил транспорт для вывоза около 900 кг крышечек в рамках акции «Крышка-крутышка».", source: "Страница партнёра", url: "https://vk.ru/club218216440" },
-];
-const defaultPlaces = [
-  { name: "Новомосковск", box: "38.1326,53.9752,38.4938,54.1168", records: [
-    { title: "Юный эколог · школа № 17", text: "Урок о зимующих птицах и установка кормушек на территории школы.", post: 6912 },
-    { title: "Час Земли · Лицей", text: "Второй тур экологической игры для семиклассников, 11 команд.", post: 6911 },
-    { title: "Крышка-крутышка", text: "Вывоз около 900 кг собранных пластиковых крышечек.", post: 6904 },
-  ] },
-  { name: "Узловая", box: "38.0423,53.9302,38.2062,54.0236", records: [
-    { title: "Юный эколог · городской лицей", text: "Экологический детектив «Дело о пропавших отходах» и награждение участников конкурса рисунков.", post: 6910 },
-  ] },
-  { name: "Новогуровский", box: "37.3076,54.4419,37.3594,54.5027", records: [
-    { title: "Юный эколог · Новогуровская школа", text: "Занятие об отходах и переработке для двух четвёртых классов.", post: 6901 },
-  ] },
-];
-const nav = storedSite.nav || defaultNav;
-const actions: ActionItem[] = storedSite.actions?.length ? storedSite.actions : defaultActions;
-const projects: ProjectItem[] = storedSite.projects?.length ? storedSite.projects : defaultProjects;
-const directions = (storedSite.directions?.length ? storedSite.directions : defaultDirections).map((item) => ({ ...item, icon: iconMap[item.icon as keyof typeof iconMap] || ShieldCheck }));
-const slides = storedSite.slides;
-const audiences = (storedSite.audiences?.length ? storedSite.audiences : defaultAudiences).map((item) => ({ ...item, icon: iconMap[item.icon as keyof typeof iconMap] || MessageSquare }));
-const partners = storedSite.partners?.length ? storedSite.partners : defaultPartners;
-const places = storedSite.places?.length ? storedSite.places : defaultPlaces;
+const report = "Сообщить о проблеме";
+const message = storedSite.contacts.vkContactUrl;
+const { nav, actions, projects, slides, partners, control, about } = storedSite;
+const directions = storedSite.directions.map((item) => ({ ...item, icon: iconMap[item.icon as keyof typeof iconMap] || ShieldCheck }));
+const audiences = storedSite.audiences.map((item) => ({ ...item, icon: iconMap[item.icon as keyof typeof iconMap] || MessageSquare }));
 function ProjectConditions({ school = false, project }: { school?: boolean; project?: Project }) {
   const age = project?.age || (school
     ? "В опубликованных занятиях участвовали в том числе четвёртые классы. Программу для вашего возраста согласуйте с организаторами."
@@ -232,32 +66,6 @@ function ProjectConditions({ school = false, project }: { school?: boolean; proj
   );
 }
 
-function ActivityMap() {
-  const [selected, setSelected] = useState(0);
-  const place = places[selected];
-  return (
-    <section className="mapBlock block" id="map">
-      <div className="wrap">
-         <div className="sectionTitle"><h2>{storedSite.copy.mapTitle}</h2><MapPinned aria-hidden="true" /></div>
-         <p className="mapIntro">{storedSite.copy.mapIntro}</p>
-        <div className="mapGrid">
-          <div>
-             <label htmlFor="place">Населённый пункт</label>
-            <select id="place" value={selected} onChange={(event) => setSelected(Number(event.target.value))}>
-              {places.map((item, index) => <option value={index} key={item.name}>{item.name}</option>)}
-            </select>
-            <div className="mapRecords" aria-live="polite">
-              {place.records.map((record) => <article key={record.post}><h3>{record.title}</h3><p>{record.text}</p><a className="more" href={`https://vk.ru/wall-58975008_${record.post}`}>Читать отчёт <ArrowUpRight /></a></article>)}
-            </div>
-             <a className="more" href="https://vk.ru/wall-58975008_6848">{storedSite.copy.tireCollectionLink} <ArrowUpRight /></a>
-             <p className="mapNote">{storedSite.copy.mapNote}</p>
-          </div>
-          <iframe title={`Карта · ${place.name}`} loading="lazy" src={`https://www.openstreetmap.org/export/embed.html?bbox=${place.box}&layer=mapnik`} />
-        </div>
-      </div>
-    </section>
-  );
-}
 function Contacts() {
   const contactData = storedSite.contacts;
   return (
@@ -277,20 +85,24 @@ function Contacts() {
 }
 
 function Calendar({ events }: { events: SiteData["events"] }) {
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [monthDate, setMonthDate] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1, 12);
+  });
   const [selected, setSelected] = useState<string | null>(null);
+  const month = `${monthDate.getFullYear()}-${String(monthDate.getMonth() + 1).padStart(2, "0")}`;
   const visible = events.filter((event) => event.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date));
-  const monthDate = new Date(`${month}-01T12:00:00`);
   const title = monthDate.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
   const selectedEvent = events.find((event) => event.id === selected);
+  const shift = (step: number) => setMonthDate((current) => new Date(current.getFullYear(), current.getMonth() + step, 1, 12));
   return (
     <section className="calendarBlock block" id="calendar">
       <div className="wrap">
          <div className="sectionTitle"><div><p className="eyebrow">{storedSite.copy.calendarEyebrow}</p><h2>{storedSite.copy.calendarTitle}</h2></div><CalendarDays aria-hidden="true" /></div>
         <div className="calendarToolbar">
-          <button type="button" aria-label="Предыдущий месяц" onClick={() => setMonth(new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 1).toISOString().slice(0, 7))}><ChevronLeft /></button>
-          <strong>{title}</strong>
-          <button type="button" aria-label="Следующий месяц" onClick={() => setMonth(new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1).toISOString().slice(0, 7))}><ChevronRight /></button>
+          <button type="button" aria-label="Предыдущий месяц" onClick={() => shift(-1)}><ChevronLeft /></button>
+          <strong aria-live="polite">{title}</strong>
+          <button type="button" aria-label="Следующий месяц" onClick={() => shift(1)}><ChevronRight /></button>
         </div>
         {visible.length ? <div className="eventList">{visible.map((event) => <button className="eventRow" key={event.id} type="button" onClick={() => setSelected(event.id)}><time dateTime={event.date}>{new Date(`${event.date}T12:00:00`).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}</time><span><strong>{event.title}</strong><small>{event.type} · {event.place}</small></span><em className={event.status}>{event.status === "report" ? "Отчёт" : "Запланировано"}</em><ArrowRight /></button>)}</div> : <div className="calendarEmpty"><CalendarDays /><p>На этот месяц мероприятий в опубликованном календаре нет. Следите за анонсами в сообществе ВК.</p><a className="more" href={group}>Открыть ВК <ArrowUpRight /></a></div>}
         <p className="calendarNote">{storedSite.copy.calendarNote}</p>
@@ -315,7 +127,9 @@ function App() {
   const [menu, setMenu] = useState(false);
   const [modal, setModal] = useState<Modal>("");
   const [query, setQuery] = useState("");
+  const modalOpener = useRef<HTMLElement | null>(null);
   function show(value: Modal) {
+    if (value && !modal && document.activeElement instanceof HTMLElement) modalOpener.current = document.activeElement;
     setMenu(false);
     setModal(value);
     setQuery("");
@@ -390,10 +204,10 @@ function App() {
               </h1>
               <p>{intro}</p>
               <div className="actions">
-                <a className="cta" href="#control">
+                <button className="cta" type="button" onClick={() => show(report)}>
                   <ShieldCheck />
-                  Сообщить о проблеме
-                </a>
+                  {report}
+                </button>
                 <a href="#projects" className="more">
                   Проекты и акции <ArrowUpRight />
                 </a>
@@ -492,18 +306,20 @@ function App() {
                   </button>
                 );
               })}
+              <button id="control" className="story projectCard" type="button" onClick={() => show(control.title)}>
+                <div className="picture">
+                  <img loading="lazy" src={control.image} alt="" />
+                  <span>Экологический контроль</span>
+                </div>
+                <h3>{control.title}<ArrowUpRight /></h3>
+                <p>{control.intro}</p>
+                <small>Описание проекта</small>
+              </button>
             </div>
           </div>
          </section>
-         <Calendar events={storedSite.events} />
-         <section className="controlBand" id="control">
-           <div className="wrap controlGrid">
-             <div><h2>{storedSite.control.title}</h2><p>{storedSite.control.intro}</p></div>
-             <div><p>{storedSite.control.instructions}</p><a className="cta" href={message}>Сообщить о проблеме в ВК <ArrowUpRight /></a></div>
-             <article className="controlResult"><h3>{storedSite.control.resultTitle}</h3><p>{storedSite.control.resultText}</p><a className="more" href={storedSite.control.resultUrl}>Читать о результате <ArrowUpRight /></a></article>
-          </div>
-        </section>
          <News feed={feed} onOpen={(post) => show(post)} copy={storedSite.copy} />
+         <Calendar events={storedSite.events} />
           <Videos feed={feed} curated={videos} copy={storedSite.copy} />
         <section className="partners block" id="partners">
           <div className="wrap">
@@ -522,11 +338,12 @@ function App() {
             src="vk/6901-457258735.webp"
           />
           <div>
-             <p>{storedSite.about.text}</p>
-             <p className="brandMeaning">{storedSite.about.brandMeaning}</p>
-             <div className="aboutDetails"><div><Users /><strong>{storedSite.about.chair}</strong><span>{storedSite.about.chairText}</span></div><div><GraduationCap /><strong>{storedSite.about.education}</strong><span>{storedSite.about.educationText}</span></div><div><CalendarDays /><strong>{storedSite.about.publicWork}</strong><span>{storedSite.about.publicWorkText}</span></div></div>
-            <p className="teamSources"><a href="https://vk.ru/wall-58975008_6901">Об образовательных проектах ↗</a> · <a href="https://vk.ru/wall-58975008_6906">Об общественной работе ↗</a></p>
-             <details className="officialDetails"><summary>{storedSite.copy.documentsSummary}</summary><p>{storedSite.copy.documentsText}</p><a className="more" href={message}>{storedSite.copy.documentsLink} <ArrowUpRight /></a></details>
+             {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+             <p className="brandMeaning">{about.brandMeaning}</p>
+             <h3>Команда</h3>
+             <div className="aboutDetails">
+               {about.team.map(({ name, role }) => <div key={name}><Users aria-hidden="true" /><strong>{name}</strong><span>{role}</span></div>)}
+             </div>
              <h3>{storedSite.copy.volunteerTitle}</h3>
              <p>{storedSite.copy.volunteerText}</p>
             {join}
@@ -538,11 +355,11 @@ function App() {
           <div className="wrap">
              <div className="sectionTitle"><h2>{storedSite.copy.audienceTitle}</h2></div>
             <div className="audienceGrid">
-                {audiences.map(({ title, text, icon: Icon, action }) => <article className="audienceCard" key={title}><Icon /><h3>{title}</h3><p>{text}</p><a className="more" href={message}>{action} {storedSite.copy.audienceVkSuffix} <ArrowUpRight /></a></article>)}
+                {audiences.map(({ title, text, icon: Icon, action }) => <article className="audienceCard" key={title}><Icon /><h3>{title}</h3><p>{text}</p>{action === report ? <button className="more" type="button" onClick={() => show(report)}>{action} <ArrowRight /></button> : <a className="more" href={message}>{action} {storedSite.copy.audienceVkSuffix} <ArrowUpRight /></a>}</article>)}
             </div>
           </div>
         </section>
-         <ActivityMap />
+         <TireMap copy={storedSite.copy} />
       </main>
       <footer id="contacts">
         <div className="wrap">
@@ -568,7 +385,12 @@ function App() {
       >
         <Dialog.Portal>
           <Dialog.Overlay className="shade" />
-          <Dialog.Content className="panel" aria-describedby={undefined}>
+          <Dialog.Content className="panel" aria-describedby={undefined} onCloseAutoFocus={(event) => {
+            if (modalOpener.current?.isConnected) {
+              event.preventDefault();
+              modalOpener.current.focus();
+            }
+          }}>
             <Dialog.Close aria-label="Закрыть" className="close">
               <X />
             </Dialog.Close>
@@ -603,6 +425,13 @@ function App() {
                 {projectForPost && <p className="projectInvite">{projectForPost.invitation}</p>}
                 {projectForPost && <ProjectConditions project={projectForPost} />}
                 <PostCard post={modal} full />
+              </>
+            ) : modal === report || modal === control.title ? (
+              <>
+                {modal === control.title && <img src={control.image} alt="" />}
+                <p>{control.intro}</p>
+                <p>{control.instructions}</p>
+                <a className="cta" href={message}>{storedSite.copy.controlAction} <ArrowUpRight /></a>
               </>
             ) : modal === volunteer ? (
               <>

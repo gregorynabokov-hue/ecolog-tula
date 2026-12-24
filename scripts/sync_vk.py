@@ -92,6 +92,14 @@ def post(item):
     return result
 
 
+def excluded_post(item):
+    return (
+        (item.get('owner_id', OWNER) == OWNER and item['id'] == 6907)
+        or re.search(r'компаунд', item.get('text', ''), re.IGNORECASE) is not None
+        or any(excluded_post(part) for part in item.get('copy_history', []))
+    )
+
+
 def stories(items):
     for group in items:
         for story in group.get('stories', [group]):
@@ -136,10 +144,16 @@ if TOKEN:
     except (ValueError, requests.RequestException):
         print('VK video catalog unavailable; keeping the existing catalog')
 tasks = {}
-posts = {p['id']: p for p in previous['posts']}
-fresh = [post(p) for p in page.get('wall.get', []) if p.get('owner_id') == OWNER and p.get('from_id') == OWNER]
-if not fresh:
+posts = {p['id']: p for p in previous['posts'] if not excluded_post(p)}
+wall = [p for p in page.get('wall.get', []) if p.get('owner_id') == OWNER and p.get('from_id') == OWNER]
+if not wall:
     raise SystemExit('No community posts received; snapshot unchanged')
+fresh = []
+for item in wall:
+    if excluded_post(item):
+        posts.pop(item['id'], None)
+    else:
+        fresh.append(post(item))
 with concurrent.futures.ThreadPoolExecutor(5) as pool:
     list(pool.map(cache, tasks.items()))
 for p in fresh:
