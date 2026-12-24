@@ -324,7 +324,7 @@ function App() {
         <section className="partners block" id="partners">
           <div className="wrap">
              <div className="sectionTitle"><h2>{storedSite.copy.partnersTitle}</h2><span className="sectionNote">{storedSite.copy.partnersNote}</span></div>
-            <div className="partnerGrid">{partners.map((partner) => <article key={partner.name}>{partner.logo ? <img className="partnerLogo" src={partner.logo} alt={`Логотип партнёра «${partner.name}»`} /> : <div className="partnerMark" aria-hidden="true">{partner.name}</div>}<h3>{partner.name}</h3><p>{partner.text}</p><a className="more" href={partner.url} target="_blank" rel="noopener noreferrer">{partner.source} <ArrowUpRight /></a></article>)}</div>
+            <div className="partnerGrid">{partners.map((partner) => <article key={partner.name}>{partner.logo && <img className="partnerLogo" src={partner.logo} alt={`Логотип партнёра «${partner.name}»`} />}<h3>{partner.name}</h3><p>{partner.text}</p><a className="more" href={partner.url} target="_blank" rel="noopener noreferrer">{partner.source} <ArrowUpRight /></a></article>)}</div>
              <a className="more partnerInvite" href={message}>{storedSite.copy.partnerInvite} <ArrowUpRight /></a>
           </div>
         </section>
