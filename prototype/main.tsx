@@ -123,7 +123,10 @@ function App() {
     }).catch(() => undefined);
   }, []);
   const [slide, setSlide] = useState(0);
-  const [photo, title, accent, intro] = slides[slide];
+  const livePhotos = Array.from(new Set(feed.posts.flatMap((post) => post.images))).slice(0, slides.length);
+  const liveSlides = slides.map(([fallback, title, accent, intro], index) => [livePhotos[index] || fallback, title, accent, intro] as [string, string, string, string]);
+  const [photo, title, accent, intro] = liveSlides[slide];
+  const aboutPhoto = livePhotos[0] || "vk/6901-457258735.webp";
   const [menu, setMenu] = useState(false);
   const [modal, setModal] = useState<Modal>("");
   const [query, setQuery] = useState("");
@@ -335,7 +338,7 @@ function App() {
           <img
             loading="lazy"
             alt="Занятие проекта Юный эколог"
-            src="vk/6901-457258735.webp"
+             src={aboutPhoto}
           />
           <div>
              {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
