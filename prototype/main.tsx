@@ -122,9 +122,8 @@ function App() {
       if (Array.isArray(next) && next.length) setVideos(next);
     }).catch(() => undefined);
   }, []);
-  const [slide, setSlide] = useState(0);
+  const [photo, title, accent, intro] = slides[0];
   const livePhotos = Array.from(new Set(feed.posts.flatMap((post) => post.images))).slice(0, slides.length);
-  const [photo, title, accent, intro] = slides[slide];
   const aboutPhoto = livePhotos[0] || "vk/6901-457258735.webp";
   const [menu, setMenu] = useState(false);
   const [modal, setModal] = useState<Modal>("");
@@ -216,23 +215,6 @@ function App() {
               </div>
             </div>
             <div className="controls">
-              <button
-                aria-label="Предыдущий слайд"
-                onClick={() => setSlide((slide + 2) % 3)}
-              >
-                <ArrowLeft />
-              </button>
-              <button
-                aria-label="Следующий слайд"
-                onClick={() => setSlide((slide + 1) % 3)}
-              >
-                <ArrowRight />
-              </button>
-              <b>0{slide + 1}</b>
-              <div className="track">
-                <div style={{ width: `${((slide + 1) * 100) / 3}%` }} />
-              </div>
-              03
               <a href="#news" aria-label="К новостям">
                 <ArrowDown />
               </a>

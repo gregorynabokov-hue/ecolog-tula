@@ -2,6 +2,7 @@ import sprout from "./media/2.webp";
 import shore from "./media/1.webp";
 import park from "./media/3.webp";
 import planting from "./media/6.webp";
+import forestBanner from "./media/0.webp";
 import polyplastLogo from "./media/partners/polyplast.jpg";
 import plasticLogo from "./media/partners/plastic.jpg";
 import fenixLogo from "./media/partners/fenix.jpg";
@@ -103,7 +104,7 @@ export type SiteData = {
 export const initialSiteData: SiteData = {
   nav: { about: "О нас", directions: "Направления", projects: "Проекты и акции", news: "Новости и события", calendar: "Календарь", partners: "Партнёры", contacts: "Контакты" },
   slides: [
-    ["vk/6901-457258737.webp", "Защищаем природу", "Тульской области", "С 2013 года проводим природоохранные акции, занимаемся экологическим просвещением и общественным контролем."],
+    [forestBanner, "Защищаем природу", "Тульской области", "С 2013 года проводим природоохранные акции, занимаемся экологическим просвещением и общественным контролем."],
     ["vk/6912-457258794.webp", "Юный эколог", "в Новомосковске", "Вместе с учениками школы № 17 развесили кормушки и учимся помогать птицам зимой."],
     ["vk/6902-457258743.webp", "Общественный", "экоконтроль", "Поднимаем вопросы экологического надзора и взаимодействуем с предприятиями и органами власти."],
   ],
