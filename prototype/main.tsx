@@ -16,7 +16,6 @@ import {
   GraduationCap,
   Factory,
   HandHeart,
-  Users,
   FileText,
   MessageSquare,
   Landmark,
@@ -312,29 +311,48 @@ function App() {
              <a className="more partnerInvite" href={message}>{storedSite.copy.partnerInvite} <ArrowUpRight /></a>
           </div>
         </section>
-        <section id="about" className="about block">
-          <div className="wrap">
-             <div className="sectionTitle"><h2 id="about-title">{storedSite.copy.aboutTitle}</h2></div>
-            <div className="split">
-          <img
-            loading="lazy"
-            alt="Занятие проекта Юный эколог"
-             src={aboutPhoto}
-          />
-          <div>
-             {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-             <p className="brandMeaning">{about.brandMeaning}</p>
-             <h3>Команда</h3>
-             <div className="aboutDetails">
-               {about.team.map(({ name, role }) => <div key={name}><Users aria-hidden="true" /><strong>{name}</strong><span>{role}</span></div>)}
+         <section id="about" className="about block">
+           <div className="wrap">
+              <div className="sectionTitle"><h2 id="about-title">{storedSite.copy.aboutTitle}</h2></div>
+             <div className="aboutFeature">
+               <figure className="aboutImage">
+                 <img loading="lazy" alt="Фотография экологической акции организации" src={aboutPhoto} />
+                 <figcaption>Экологические проекты в Тульской области</figcaption>
+               </figure>
+               <div className="aboutStory">
+                 <p className="aboutLead">{about.paragraphs[0]}</p>
+                 <p className="aboutBrand">{about.brandMeaning}</p>
+               </div>
              </div>
-             <h3>{storedSite.copy.volunteerTitle}</h3>
-             <p>{storedSite.copy.volunteerText}</p>
-            {join}
-            </div>
-            </div>
-          </div>
-        </section>
+             <div className="aboutWork" aria-label="Проекты и практическая работа">
+               <article>
+                 <h3>Экологическое просвещение</h3>
+                 <p>На занятиях «Юного эколога» школьники изучают сортировку отходов и заботу о зимующих птицах. В Новомосковске семиклассники участвуют в игре «Час Земли».</p>
+               </article>
+               <article>
+                 <h3>Сбор крышечек</h3>
+                 <p>Школы, детские сады и семьи участвуют в акции «Крышка-крутышка». Средства от переработки направляются в ТРОО «Феникс».</p>
+               </article>
+               <article>
+                 <h3>Пункты приёма шин</h3>
+                 <p>Собрали адреса площадок для сдачи старых шин в 26 муниципалитетах Тульской области.</p>
+               </article>
+             </div>
+             <div className="aboutCommunity">
+               <div className="aboutTeam">
+                 <h3>Команда</h3>
+                 <div className="aboutPeople">
+                   {about.team.map(({ name, role }) => <div key={name}><strong>{name}</strong><span>{role}</span></div>)}
+                 </div>
+               </div>
+               <div className="aboutJoin">
+                 <h3>{storedSite.copy.volunteerTitle}</h3>
+                 <p>{storedSite.copy.volunteerText}</p>
+                 {join}
+               </div>
+             </div>
+           </div>
+         </section>
         <section className="audience block" id="audience">
           <div className="wrap">
              <div className="sectionTitle"><h2>{storedSite.copy.audienceTitle}</h2></div>

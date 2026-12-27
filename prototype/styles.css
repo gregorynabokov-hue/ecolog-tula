@@ -290,11 +290,35 @@ h1 span {
 .metricsNote { margin: 26px 0 0; color: #d0d6ce; font-size: 14px; }
 .directions { background: #f3f5ef; }
 .sectionNote { color: #667064; font-size: 14px; }
-.directionGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: #d9ded5; border: 1px solid #d9ded5; }
-.direction { background: #f3f5ef; padding: 28px 24px 30px; min-height: 210px; }
-.direction svg { width: 28px; height: 28px; color: #789f16; margin-bottom: 30px; }
-.direction h3 { font-size: 20px; margin: 0 0 12px; }
+.directionGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-block: 1px solid #d9ded5; }
+.direction { min-width: 0; padding: 28px 24px 30px; }
+.direction + .direction { border-left: 1px solid #d9ded5; }
+.direction svg { width: 28px; height: 28px; color: #789f16; margin-bottom: 26px; }
+.direction h3 { font-size: clamp(18px, 1.45vw, 21px); margin: 0 0 12px; }
 .direction p { color: #596057; margin: 0; font-size: 15px; }
+.directions .sectionTitle { align-items: end; }
+.about { background: #f5f7f2; }
+.about .sectionTitle { margin-bottom: 28px; }
+.aboutFeature { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(300px, .92fr); align-items: stretch; background: #fff; }
+.aboutImage { position: relative; min-height: 420px; margin: 0; overflow: hidden; background: #dce4d8; }
+.aboutImage img { display: block; width: 100%; height: 100%; min-height: 420px; object-fit: cover; }
+.aboutImage figcaption { position: absolute; inset: auto 0 0; padding: 34px 26px 22px; color: #fff; font-size: 15px; font-weight: 700; background: linear-gradient(transparent, #111b12b8); }
+.aboutStory { display: flex; flex-direction: column; justify-content: center; padding: clamp(28px, 4vw, 58px); }
+.aboutStory p { max-width: 42ch; }
+.aboutStory .aboutLead { margin: 0; font-size: clamp(19px, 1.65vw, 24px); line-height: 1.55; font-weight: 650; letter-spacing: -.02em; }
+.aboutStory .aboutBrand { margin: 28px 0 0; padding-top: 20px; border-top: 1px solid #dce2d8; color: #596057; font-size: 15px; }
+.aboutWork { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1px; border-bottom: 1px solid #d9ded5; }
+.aboutWork article { min-width: 0; padding: 26px 26px 28px 0; }
+.aboutWork article + article { padding-left: 26px; border-left: 1px solid #d9ded5; }
+.aboutWork h3, .aboutCommunity h3 { display: block; margin: 0 0 10px; font-size: 19px; }
+.aboutWork p, .aboutJoin p { margin: 0; color: #4d564a; font-size: 15px; line-height: 1.65; }
+.aboutCommunity { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 44px; padding-top: 34px; }
+.aboutPeople { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.aboutPeople div { display: grid; align-content: start; gap: 5px; padding-top: 13px; border-top: 1px solid #cbd3c5; }
+.aboutPeople strong { font-size: 15px; }
+.aboutPeople span { color: #5a6357; font-size: 13px; line-height: 1.5; }
+.aboutJoin { padding-left: 28px; border-left: 1px solid #d9ded5; }
+.aboutJoin .cta { margin-top: 20px; }
 .partners { background: white; }
 .partnerPanel { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; padding: 30px 32px; border: 1px solid #dce2d8; border-left: 4px solid #95c11f; }
 .partnerPanel > svg { width: 34px; height: 34px; color: #799e18; }
@@ -317,13 +341,6 @@ h1 span {
 .audienceCard h3 { font-size: 19px; margin: 0 0 10px; }
 .audienceCard p { color: #454c43; font-size: 15px; line-height: 1.5; margin: 0 0 18px; }
 .audienceCard .more { margin-top: auto; font-size: 14px; }
-.aboutDetails { display: grid; gap: 10px; margin: 12px 0 30px; }
-#about .split { align-items: start; padding-top: 0; border-top: 0; }
-#about .split div > p:first-child { margin-top: 0; }
-.aboutDetails > div { display: grid; grid-template-columns: 24px 1fr; column-gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid #dce2d8; }
-.aboutDetails svg { grid-row: span 2; color: #789f16; width: 20px; }
-.aboutDetails strong { font-size: 15px; }
-.aboutDetails span { grid-column: 2; color: #626a60; font-size: 13px; }
 .projectMeta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0 28px; }
 .projectMeta div { background: #f1f6e7; padding: 13px 14px; }
 .projectMeta dt { color: #68765a; font-size: 12px; font-weight: 750; }
@@ -990,11 +1007,35 @@ footer .bar {
   flex-shrink: 0;
 }
 @media (min-width: 761px) and (max-width: 1050px) {
+  .directionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .direction:nth-child(3) { border-left: 0; }
+  .direction:nth-child(n + 3) { border-top: 1px solid #d9ded5; }
+  .direction { padding-inline: 22px; }
+  .aboutFeature { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .aboutImage, .aboutImage img { min-height: 360px; }
+  .aboutStory { padding: 30px; }
+  .aboutWork article { padding-right: 18px; }
+  .aboutWork article + article { padding-left: 18px; }
+  .aboutCommunity { grid-template-columns: 1fr; gap: 26px; }
+  .aboutJoin { padding: 24px 0 0; border-top: 1px solid #d9ded5; border-left: 0; }
   .newsCards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 760px) {
+  .directionGrid, .aboutFeature, .aboutWork, .aboutCommunity { grid-template-columns: 1fr; }
+  .direction + .direction { border-top: 1px solid #d9ded5; border-left: 0; }
+  .direction { padding: 22px 20px; }
+  .direction svg { margin-bottom: 18px; }
+  .aboutImage, .aboutImage img { min-height: 270px; height: 270px; }
+  .aboutStory { padding: 24px 22px 28px; }
+  .aboutStory .aboutLead { font-size: 19px; }
+  .aboutStory .aboutBrand { margin-top: 20px; }
+  .aboutWork { border-bottom: 0; }
+  .aboutWork article, .aboutWork article + article { padding: 20px 0; border-left: 0; border-bottom: 1px solid #d9ded5; }
+  .aboutCommunity { gap: 26px; padding-top: 28px; }
+  .aboutPeople { grid-template-columns: 1fr; gap: 0; }
+  .aboutJoin { padding: 24px 0 0; border-top: 1px solid #d9ded5; border-left: 0; }
   .newsCards { grid-template-columns: 1fr; }
   .newsCardButton > img { height: 220px; }
   .videoItem { grid-template-columns: minmax(0, 1fr); gap: 8px; }
